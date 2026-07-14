@@ -1,0 +1,79 @@
+# One-command local stack for the phishing simulation tool.
+#
+#   docker compose up --build
+#
+# Then open:
+#   Frontend      http://localhost:8080
+#   Mailpit inbox http://localhost:8025   (view the simulated emails here)
+#
+# Secrets fall back to development defaults so the stack runs out of the box.
+# Override JWT_SECRET / INTERNAL_TOKEN via a root .env file for anything real.
+
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "8025:8025" # web UI
+      - "1025:1025" # SMTP
+
+  simulation-service:
+    build: ./simulation-service
+    restart: unless-stopped
+    depends_on:
+      - mailpit
+    environment:
+      ASPNETCORE_URLS: http://+:5080
+      Smtp__Host: mailpit
+      Smtp__Port: "1025"
+      Smtp__UseSsl: "false"
+      Tracking__PublicBaseUrl: http://localhost:5080
+      Management__BaseUrl: http://management-service:3000
+      Management__InternalToken: ${INTERNAL_TOKEN:-dev-internal-token-change-me}
+    ports:
+      - "5080:5080"
+
+  management-service:
+    build: ./management-service
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+      simulation-service:
+        condition: service_started
+    environment:
+      PORT: "3000"
+      CORS_ORIGIN: http://localhost:8080
+      MONGODB_URI: mongodb://mongo:27017/phishsim
+      JWT_SECRET: ${JWT_SECRET:-dev-jwt-secret-change-me}
+      JWT_EXPIRES_IN: 1h
+      SIMULATION_SERVICE_URL: http://simulation-service:5080
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN:-dev-internal-token-change-me}
+    ports:
+      - "3000:3000"
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # Baked into the bundle; the browser uses it to reach the API on the host.
+        VITE_API_BASE_URL: http://localhost:3000
+    restart: unless-stopped
+    depends_on:
+      - management-service
+    ports:
+      - "8080:80"
+
+volumes:
+  mongo-data:
