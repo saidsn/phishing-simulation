@@ -2,11 +2,17 @@
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /src
 
-COPY SimulationService.csproj ./
+# Copy the solution and project files first so restore is cached independently
+# of source changes.
+COPY SimulationService.sln ./
+COPY src/SimulationService.Domain/SimulationService.Domain.csproj src/SimulationService.Domain/
+COPY src/SimulationService.Application/SimulationService.Application.csproj src/SimulationService.Application/
+COPY src/SimulationService.Infrastructure/SimulationService.Infrastructure.csproj src/SimulationService.Infrastructure/
+COPY src/SimulationService.Api/SimulationService.Api.csproj src/SimulationService.Api/
 RUN dotnet restore
 
 COPY . ./
-RUN dotnet publish -c Release -o /app --no-restore
+RUN dotnet publish src/SimulationService.Api/SimulationService.Api.csproj -c Release -o /app --no-restore
 
 # ---- runtime stage ----
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
@@ -16,4 +22,4 @@ COPY --from=build /app ./
 ENV ASPNETCORE_URLS=http://+:5080
 EXPOSE 5080
 
-ENTRYPOINT ["dotnet", "SimulationService.dll"]
+ENTRYPOINT ["dotnet", "SimulationService.Api.dll"]

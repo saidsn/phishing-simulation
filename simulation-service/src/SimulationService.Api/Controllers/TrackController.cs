@@ -1,35 +1,28 @@
 using Microsoft.AspNetCore.Mvc;
-using SimulationService.Services;
+using SimulationService.Application.RecordClick;
 
-namespace SimulationService.Controllers;
+namespace SimulationService.Api.Controllers;
 
 /// <summary>
 /// The public endpoint the tracking link resolves to. When the target opens it,
-/// the click is reported to the management service and the target is shown a
-/// short awareness page.
+/// the click is recorded via the use case and the target is shown a short
+/// awareness page.
 /// </summary>
 [ApiController]
 [Route("track")]
 public class TrackController : ControllerBase
 {
-    private readonly IManagementClient _managementClient;
-    private readonly ILogger<TrackController> _logger;
+    private readonly RecordClickHandler _handler;
 
-    public TrackController(IManagementClient managementClient, ILogger<TrackController> logger)
+    public TrackController(RecordClickHandler handler)
     {
-        _managementClient = managementClient;
-        _logger = logger;
+        _handler = handler;
     }
 
     [HttpGet("{trackingId}")]
     public async Task<IActionResult> Track(string trackingId, CancellationToken ct)
     {
-        _logger.LogInformation("Tracking link opened for {TrackingId}", trackingId);
-
-        // Best-effort: even if the callback fails we still show the awareness
-        // page so the target's experience is unaffected.
-        await _managementClient.ReportClickAsync(trackingId, ct);
-
+        await _handler.HandleAsync(trackingId, ct);
         return Content(AwarenessPageHtml, "text/html");
     }
 

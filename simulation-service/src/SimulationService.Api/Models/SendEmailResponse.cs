@@ -1,4 +1,4 @@
-namespace SimulationService.Models;
+namespace SimulationService.Api.Models;
 
 /// <summary>
 /// Result returned to the management service after attempting a send.

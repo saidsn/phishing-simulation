@@ -1,4 +1,4 @@
-namespace SimulationService.Options;
+namespace SimulationService.Application.Options;
 
 /// <summary>
 /// Controls how the public tracking link embedded in the email is built.

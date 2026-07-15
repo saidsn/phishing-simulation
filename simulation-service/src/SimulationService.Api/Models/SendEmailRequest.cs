@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace SimulationService.Models;
+namespace SimulationService.Api.Models;
 
 /// <summary>
 /// Payload the management service sends to trigger a simulated phishing email.

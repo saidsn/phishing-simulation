@@ -1,4 +1,4 @@
-namespace SimulationService.Options;
+namespace SimulationService.Infrastructure.Options;
 
 /// <summary>
 /// Settings for calling back into the NestJS management service. When a target

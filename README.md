@@ -62,6 +62,34 @@ HTTP, plus a React frontend and MongoDB.
 This keeps a single source of truth (NestJS owns the data) and demonstrates
 service-to-service communication in **both** directions.
 
+**Simulation service internals (Clean Architecture)**
+
+The .NET service is organized into four projects with dependencies pointing
+inward, so the domain and use cases have no knowledge of the web, SMTP, or HTTP:
+
+```
+simulation-service/
+  SimulationService.sln
+  src/
+    SimulationService.Domain/          # entities/value objects, no dependencies
+    SimulationService.Application/     # use cases + ports (interfaces); refs Domain
+    SimulationService.Infrastructure/  # SMTP + HTTP adapters; refs Application
+    SimulationService.Api/             # controllers + composition root; refs App + Infra
+```
+
+- **Domain** — `PhishingEmail`, `TrackingLink`, and `PhishingEmailFactory` (the lure
+  content and the `/track/{id}` URL rule). Pure C#, no framework references.
+- **Application** — the `SendPhishingEmail` and `RecordClick` use cases and the
+  outbound ports `IEmailSender` / `IManagementNotifier`. Depends only on Domain.
+- **Infrastructure** — `SmtpEmailSender` (MailKit) and `ManagementApiClient` (typed
+  `HttpClient`) implement the ports. Concrete frameworks live only here.
+- **Api** — thin controllers that map HTTP to use cases, plus `Program.cs`, which is
+  the only place that wires the layers together (`AddApplication` + `AddInfrastructure`).
+
+Dependencies only ever point toward the center, so business logic is testable in
+isolation and the delivery mechanism (SMTP, HTTP, the web host) can change without
+touching the domain.
+
 ---
 
 ## Tech stack
@@ -111,11 +139,11 @@ docker run -d -p 1025:1025 -p 8025:8025 --name phishsim-mailpit axllent/mailpit
 
 ```bash
 cd simulation-service
-dotnet run
+dotnet run --project src/SimulationService.Api
 ```
 
-Configuration lives in `appsettings.Development.json`; it already points at
-`localhost:1025` (Mailpit) and uses a dev internal token.
+Configuration lives in `src/SimulationService.Api/appsettings.Development.json`; it
+already points at `localhost:1025` (Mailpit) and uses a dev internal token.
 
 **2. Management service (NestJS)** — http://localhost:3000
 
@@ -206,7 +234,7 @@ npm run dev
 No secrets are hard-coded. Each service reads its configuration from environment
 variables (or, for the .NET service, `appsettings*.json`). See:
 
-- `simulation-service/appsettings.json` (+ `.Development.json`)
+- `simulation-service/src/SimulationService.Api/appsettings.json` (+ `.Development.json`)
 - `management-service/.env.example`
 - `frontend/.env.example`
 - root `.env.example` (used by Docker Compose)

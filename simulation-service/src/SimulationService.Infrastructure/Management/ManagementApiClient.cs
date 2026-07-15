@@ -1,19 +1,20 @@
 using System.Net.Http.Json;
-using Microsoft.Extensions.Options;
-using SimulationService.Options;
+using Microsoft.Extensions.Logging;
+using SimulationService.Application.Abstractions;
 
-namespace SimulationService.Services;
+namespace SimulationService.Infrastructure.Management;
 
 /// <summary>
-/// Typed HttpClient that calls the management service's internal callback.
-/// The base address and auth header are configured in <c>Program.cs</c>.
+/// Adapter that implements <see cref="IManagementNotifier"/> with a typed
+/// HttpClient calling the management service's internal callback. The base
+/// address and auth header are configured when the client is registered.
 /// </summary>
-public class ManagementClient : IManagementClient
+public sealed class ManagementApiClient : IManagementNotifier
 {
     private readonly HttpClient _http;
-    private readonly ILogger<ManagementClient> _logger;
+    private readonly ILogger<ManagementApiClient> _logger;
 
-    public ManagementClient(HttpClient http, ILogger<ManagementClient> logger)
+    public ManagementApiClient(HttpClient http, ILogger<ManagementApiClient> logger)
     {
         _http = http;
         _logger = logger;

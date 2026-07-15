@@ -1,27 +1,23 @@
 using Microsoft.AspNetCore.Mvc;
-using SimulationService.Models;
-using SimulationService.Services;
+using SimulationService.Api.Models;
+using SimulationService.Application.SendPhishingEmail;
 
-namespace SimulationService.Controllers;
+namespace SimulationService.Api.Controllers;
 
 /// <summary>
 /// Endpoint the management service calls to actually send a simulated email.
+/// The controller only validates input and maps to/from the use case.
 /// </summary>
 [ApiController]
 [Route("api/simulation")]
 public class SimulationController : ControllerBase
 {
-    private readonly IEmailSender _emailSender;
-    private readonly PhishingEmailBuilder _emailBuilder;
+    private readonly SendPhishingEmailHandler _handler;
     private readonly ILogger<SimulationController> _logger;
 
-    public SimulationController(
-        IEmailSender emailSender,
-        PhishingEmailBuilder emailBuilder,
-        ILogger<SimulationController> logger)
+    public SimulationController(SendPhishingEmailHandler handler, ILogger<SimulationController> logger)
     {
-        _emailSender = emailSender;
-        _emailBuilder = emailBuilder;
+        _handler = handler;
         _logger = logger;
     }
 
@@ -35,22 +31,17 @@ public class SimulationController : ControllerBase
             return ValidationProblem(ModelState);
         }
 
-        var trackingUrl = _emailBuilder.BuildTrackingUrl(request.TrackingId);
-
         try
         {
-            await _emailSender.SendAsync(
-                request.TargetEmail,
-                _emailBuilder.Subject,
-                _emailBuilder.BuildHtmlBody(trackingUrl),
-                _emailBuilder.BuildTextBody(trackingUrl),
+            var result = await _handler.HandleAsync(
+                new SendPhishingEmailCommand(request.TrackingId, request.TargetEmail),
                 ct);
 
             return Ok(new SendEmailResponse
             {
-                TrackingId = request.TrackingId,
-                TrackingUrl = trackingUrl,
-                SentAt = DateTime.UtcNow
+                TrackingId = result.TrackingId,
+                TrackingUrl = result.TrackingUrl,
+                SentAt = result.SentAt.UtcDateTime
             });
         }
         catch (Exception ex)

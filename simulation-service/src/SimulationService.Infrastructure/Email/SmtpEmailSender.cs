@@ -1,15 +1,19 @@
 using MailKit.Net.Smtp;
 using MailKit.Security;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MimeKit;
-using SimulationService.Options;
+using SimulationService.Application.Abstractions;
+using SimulationService.Domain.Emails;
+using SimulationService.Infrastructure.Options;
 
-namespace SimulationService.Services;
+namespace SimulationService.Infrastructure.Email;
 
 /// <summary>
-/// Sends email over SMTP using MailKit. Points at a mail catcher in development.
+/// Adapter that implements <see cref="IEmailSender"/> over SMTP using MailKit.
+/// Points at a mail catcher in development.
 /// </summary>
-public class SmtpEmailSender : IEmailSender
+public sealed class SmtpEmailSender : IEmailSender
 {
     private readonly SmtpOptions _options;
     private readonly ILogger<SmtpEmailSender> _logger;
@@ -20,16 +24,16 @@ public class SmtpEmailSender : IEmailSender
         _logger = logger;
     }
 
-    public async Task SendAsync(string toEmail, string subject, string htmlBody, string textBody, CancellationToken ct)
+    public async Task SendAsync(PhishingEmail email, CancellationToken ct)
     {
         var message = new MimeMessage();
         message.From.Add(new MailboxAddress(_options.FromName, _options.FromAddress));
-        message.To.Add(MailboxAddress.Parse(toEmail));
-        message.Subject = subject;
+        message.To.Add(MailboxAddress.Parse(email.Recipient));
+        message.Subject = email.Subject;
         message.Body = new BodyBuilder
         {
-            HtmlBody = htmlBody,
-            TextBody = textBody
+            HtmlBody = email.HtmlBody,
+            TextBody = email.TextBody
         }.ToMessageBody();
 
         using var client = new SmtpClient();
@@ -50,6 +54,6 @@ public class SmtpEmailSender : IEmailSender
         await client.SendAsync(message, ct);
         await client.DisconnectAsync(true, ct);
 
-        _logger.LogInformation("Sent simulated phishing email to {Target}", toEmail);
+        _logger.LogInformation("Sent simulated phishing email to {Target}", email.Recipient);
     }
 }
