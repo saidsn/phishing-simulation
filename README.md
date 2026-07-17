@@ -28,14 +28,14 @@ HTTP, plus a React frontend and MongoDB.
                  │  - owns the database   │        └─────────────┘
                  │  - lists attempts      │
                  └───┬───────────────▲────┘
-       send request  │               │  click callback
-   (POST /simulation)│               │ (POST /internal/attempts/clicked)
+        send request │               │  click callback
+(POST /api/simulation)│              │ (POST /api/internal/attempts/clicked)
                      ▼               │
                  ┌───────────────────┴────┐        ┌─────────────┐
                  │  .NET simulation       │───────►│   Mailpit   │
                  │  service (:5080)       │  SMTP  │  (mail       │
                  │  - builds + sends mail │        │   catcher)  │
-                 │  - /track/{id} endpoint│        └─────────────┘
+                 │  - /api/track/{id}     │        └─────────────┘
                  └────────────────────────┘
 ```
 
@@ -43,19 +43,19 @@ HTTP, plus a React frontend and MongoDB.
 
 | Service | Responsibility |
 | --- | --- |
-| **.NET simulation service** | Builds and sends the phishing email containing the unique tracking link, hosts the `GET /track/{id}` endpoint the link resolves to, and reports the click back to the management service. Stateless — it holds no database. |
+| **.NET simulation service** | Builds and sends the phishing email containing the unique tracking link, hosts the `GET /api/track/{id}` endpoint the link resolves to, and reports the click back to the management service. Stateless — it holds no database. |
 | **NestJS management service** | Registration/login with token auth, owns MongoDB, records attempts, exposes the attempts list to the frontend, and calls the .NET service to actually send. It does **not** send email itself. |
 | **React frontend** | Login/registration, a form to start an attempt, and a table of all attempts that reflects status changes. Talks only to the NestJS service. |
 
 **Flow of a single attempt**
 
-1. Admin submits a target email in the dashboard → `POST /attempts` on NestJS.
+1. Admin submits a target email in the dashboard → `POST /api/attempts` on NestJS.
 2. NestJS saves the attempt (`status: created`, unique `trackingId`), then calls
    the .NET service `POST /api/simulation/send`.
-3. .NET builds the email with link `…/track/{trackingId}`, sends it via SMTP, and
+3. .NET builds the email with link `…/api/track/{trackingId}`, sends it via SMTP, and
    returns success. NestJS marks the attempt `sent` (or `failed` on error).
-4. The target opens the link → `GET /track/{trackingId}` on .NET.
-5. .NET calls back `POST /internal/attempts/clicked` (secured by a shared token).
+4. The target opens the link → `GET /api/track/{trackingId}` on .NET.
+5. .NET calls back `POST /api/internal/attempts/clicked` (secured by a shared token).
    NestJS marks the attempt `clicked`.
 6. NestJS pushes the change over Server-Sent Events; the dashboard updates the
    row live without a reload.
@@ -79,7 +79,7 @@ simulation-service/
 ```
 
 - **Domain** — `PhishingEmail`, `TrackingLink`, and `PhishingEmailFactory` (the lure
-  content and the `/track/{id}` URL rule). Pure C#, no framework references.
+  content and the `/api/track/{id}` URL rule). Pure C#, no framework references.
 - **Application** — the `SendPhishingEmail` and `RecordClick` use cases and the
   outbound ports `IEmailSender` / `IManagementNotifier`. Depends only on Domain.
 - **Infrastructure** — `SmtpEmailSender` (MailKit) and `ManagementApiClient` (typed
@@ -159,7 +159,7 @@ npm run start:dev
 
 ```bash
 cd frontend
-cp .env.example .env      # VITE_API_BASE_URL defaults to http://localhost:3000
+cp .env.example .env      # VITE_API_BASE_URL defaults to http://localhost:3000/api
 npm install
 npm run dev
 ```
@@ -192,20 +192,21 @@ npm run dev
 
 | Method & path | Auth | Purpose |
 | --- | --- | --- |
-| `POST /auth/register` | – | Create an admin, returns a JWT |
-| `POST /auth/login` | – | Log in, returns a JWT |
-| `POST /attempts` | JWT | Start an attempt (`{ targetEmail }`) |
-| `GET /attempts` | JWT | List all attempts |
-| `POST /internal/attempts/clicked` | Internal token | Click callback (called by .NET) |
-| `GET /health` | – | Health check |
+| `POST /api/auth/register` | – | Create an admin, returns a JWT |
+| `POST /api/auth/login` | – | Log in, returns a JWT |
+| `POST /api/attempts` | JWT | Start an attempt (`{ targetEmail }`) |
+| `GET /api/attempts` | JWT | List all attempts |
+| `GET /api/attempts/stream` | JWT | Server-Sent Events stream of attempt changes |
+| `POST /api/internal/attempts/clicked` | Internal token | Click callback (called by .NET) |
+| `GET /api/health` | – | Health check |
 
 **Simulation service (.NET)**
 
 | Method & path | Purpose |
 | --- | --- |
 | `POST /api/simulation/send` | Build + send the email (`{ trackingId, targetEmail }`) |
-| `GET /track/{trackingId}` | Tracking link target; records the click |
-| `GET /health` | Health check |
+| `GET /api/track/{trackingId}` | Tracking link target; records the click |
+| `GET /api/health` | Health check |
 
 ---
 
@@ -265,13 +266,13 @@ click callback.
   HTTP. This gives a single source of truth and shows two-way service
   communication, at the cost of one extra internal call per click.
 - **Any registered admin sees all attempts.** The tool is treated as a shared
-  team dashboard, so `GET /attempts` returns every attempt rather than filtering
+  team dashboard, so `GET /api/attempts` returns every attempt rather than filtering
   by creator. `createdBy` is stored so per-user scoping is a small change later.
 - **Email delivery is mocked** with Mailpit; no real provider is used, per the
   task notes. Swapping in a real SMTP provider is only a config change.
 - **The tracking pixel/redirect is a full HTML page**, not a 1×1 image, so the
   click is visible and doubles as an awareness message.
-- **Send is synchronous.** `POST /attempts` waits for the .NET call to finish so
+- **Send is synchronous.** `POST /api/attempts` waits for the .NET call to finish so
   the returned status is accurate. For higher throughput this would move to a
   queue/background job.
 - **Known advisory:** MailKit surfaces NuGet advisory `NU1902` (moderate) on

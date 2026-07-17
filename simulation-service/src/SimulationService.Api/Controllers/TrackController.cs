@@ -5,7 +5,7 @@ using SimulationService.Application.RecordClick;
 namespace SimulationService.Api.Controllers;
 
 [ApiController]
-[Route("track")]
+[Route("api/track")]
 public class TrackController : ControllerBase
 {
     private readonly RecordClickHandler _handler;

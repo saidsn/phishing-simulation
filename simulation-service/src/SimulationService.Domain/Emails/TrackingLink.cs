@@ -15,6 +15,6 @@ public sealed record TrackingLink(string TrackingId, string Url)
         }
 
         var baseUrl = publicBaseUrl.TrimEnd('/');
-        return new TrackingLink(trackingId, $"{baseUrl}/track/{trackingId}");
+        return new TrackingLink(trackingId, $"{baseUrl}/api/track/{trackingId}");
     }
 }

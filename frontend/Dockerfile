@@ -4,7 +4,7 @@ WORKDIR /app
 
 # Baked into the bundle at build time. The browser (running on the host) uses
 # this URL to reach the management API, so it defaults to the published port.
-ARG VITE_API_BASE_URL=http://localhost:3000
+ARG VITE_API_BASE_URL=http://localhost:3000/api
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
 
 COPY package*.json ./

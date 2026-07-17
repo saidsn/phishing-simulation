@@ -20,7 +20,7 @@ public sealed class ManagementApiClient : IManagementNotifier
         try
         {
             var response = await _http.PostAsJsonAsync(
-                "internal/attempts/clicked",
+                "api/internal/attempts/clicked",
                 new { trackingId },
                 ct);
 
