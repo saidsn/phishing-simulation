@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Mvc;
-using SimulationService.Api.Models;
 using SimulationService.Application.SendPhishingEmail;
 
 namespace SimulationService.Api.Controllers;
@@ -16,29 +15,21 @@ public class SimulationController : ApiControllerBase
     }
 
     [HttpPost("send")]
-    [ProducesResponseType(typeof(SendEmailResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(SendPhishingEmailResult), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status502BadGateway)]
-    public async Task<ActionResult<SendEmailResponse>> Send(
-        [FromBody] SendEmailRequest request,
+    public async Task<ActionResult<SendPhishingEmailResult>> Send(
+        [FromBody] SendPhishingEmailCommand command,
         CancellationToken ct)
     {
         try
         {
-            var result = await _handler.HandleAsync(
-                new SendPhishingEmailCommand(request.TrackingId, request.TargetEmail),
-                ct);
-
-            return Ok(new SendEmailResponse
-            {
-                TrackingId = result.TrackingId,
-                TrackingUrl = result.TrackingUrl,
-                SentAt = result.SentAt.UtcDateTime
-            });
+            var result = await _handler.HandleAsync(command, ct);
+            return Ok(result);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to send simulated email for {TrackingId}", request.TrackingId);
+            _logger.LogError(ex, "Failed to send simulated email for {TrackingId}", command.TrackingId);
             return Problem(
                 title: "Failed to send simulated email",
                 detail: ex.Message,
