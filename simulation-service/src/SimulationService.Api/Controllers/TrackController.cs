@@ -16,6 +16,8 @@ public class TrackController : ApiControllerBase
     }
 
     [HttpGet("{trackingId}")]
+    [Produces("text/html")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> Track(string trackingId, CancellationToken ct)
     {
         await _handler.HandleAsync(trackingId, ct);

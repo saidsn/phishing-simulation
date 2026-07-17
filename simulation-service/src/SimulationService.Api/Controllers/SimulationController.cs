@@ -16,15 +16,13 @@ public class SimulationController : ApiControllerBase
     }
 
     [HttpPost("send")]
+    [ProducesResponseType(typeof(SendEmailResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status502BadGateway)]
     public async Task<ActionResult<SendEmailResponse>> Send(
         [FromBody] SendEmailRequest request,
         CancellationToken ct)
     {
-        if (!ModelState.IsValid)
-        {
-            return ValidationProblem(ModelState);
-        }
-
         try
         {
             var result = await _handler.HandleAsync(
