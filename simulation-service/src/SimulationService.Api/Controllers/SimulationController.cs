@@ -4,10 +4,6 @@ using SimulationService.Application.SendPhishingEmail;
 
 namespace SimulationService.Api.Controllers;
 
-/// <summary>
-/// Endpoint the management service calls to actually send a simulated email.
-/// The controller only validates input and maps to/from the use case.
-/// </summary>
 [ApiController]
 [Route("api/simulation")]
 public class SimulationController : ControllerBase
@@ -46,8 +42,6 @@ public class SimulationController : ControllerBase
         }
         catch (Exception ex)
         {
-            // The management service turns this failure into a "failed" attempt
-            // status rather than the whole request crashing.
             _logger.LogError(ex, "Failed to send simulated email for {TrackingId}", request.TrackingId);
             return Problem(
                 title: "Failed to send simulated email",

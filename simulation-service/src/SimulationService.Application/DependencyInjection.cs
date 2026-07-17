@@ -6,10 +6,6 @@ using SimulationService.Application.SendPhishingEmail;
 
 namespace SimulationService.Application;
 
-/// <summary>
-/// Registers the application layer's use cases and the configuration it owns.
-/// The composition root calls this so wiring stays out of the layer's internals.
-/// </summary>
 public static class DependencyInjection
 {
     public static IServiceCollection AddApplication(this IServiceCollection services, IConfiguration configuration)

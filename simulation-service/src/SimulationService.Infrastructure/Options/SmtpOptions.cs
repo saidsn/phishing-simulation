@@ -1,10 +1,5 @@
 namespace SimulationService.Infrastructure.Options;
 
-/// <summary>
-/// SMTP settings used to deliver the simulated phishing email. In local
-/// development these point at a mail catcher (Mailpit) so no real message ever
-/// leaves the test environment.
-/// </summary>
 public class SmtpOptions
 {
     public const string SectionName = "Smtp";

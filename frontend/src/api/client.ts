@@ -12,7 +12,6 @@ export function getToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
 }
 
-/** Returns the persisted user, but only if a token is also present. */
 export function getStoredUser(): AuthUser | null {
   const raw = localStorage.getItem(USER_KEY);
   if (!raw || !getToken()) {
@@ -35,7 +34,6 @@ export function clearSession(): void {
   localStorage.removeItem(USER_KEY);
 }
 
-// Attach the JWT to every request when present.
 api.interceptors.request.use((config) => {
   const token = getToken();
   if (token) {
@@ -44,9 +42,6 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// If an authenticated request comes back 401 the token is expired or invalid, so
-// end the session and send the user to login. A 401 with no stored token (e.g. a
-// failed login attempt) is left for the calling page to display.
 api.interceptors.response.use(
   (response) => response,
   (error) => {
@@ -60,7 +55,6 @@ api.interceptors.response.use(
   },
 );
 
-/** Extracts a human-readable message from an axios error. */
 export function toErrorMessage(error: unknown, fallback = 'Something went wrong'): string {
   if (axios.isAxiosError(error)) {
     const data = error.response?.data as { message?: string | string[] } | undefined;

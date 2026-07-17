@@ -5,11 +5,6 @@ using SimulationService.Domain.Emails;
 
 namespace SimulationService.Application.SendPhishingEmail;
 
-/// <summary>
-/// Use case: compose the phishing email with its unique tracking link and hand
-/// it to the email sender. Orchestrates domain objects and the outbound port;
-/// it holds no delivery or configuration details of its own.
-/// </summary>
 public sealed class SendPhishingEmailHandler
 {
     private readonly IEmailSender _emailSender;

@@ -8,10 +8,6 @@ interface AuthenticatedRequest extends Request {
   user: { userId: string; email: string };
 }
 
-/**
- * Everything the frontend talks to for phishing attempts. All routes require a
- * valid JWT.
- */
 @Controller('attempts')
 @UseGuards(JwtAuthGuard)
 export class AttemptsController {

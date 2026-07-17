@@ -28,8 +28,6 @@ export class AuthService {
   async login(dto: LoginDto): Promise<AuthResult> {
     const user = await this.usersService.findByEmail(dto.email.toLowerCase());
 
-    // Compare against the stored hash. Use the same error whether the account is
-    // missing or the password is wrong so we do not leak which emails exist.
     const passwordMatches = user
       ? await bcrypt.compare(dto.password, user.passwordHash)
       : false;

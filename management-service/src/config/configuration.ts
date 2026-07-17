@@ -1,7 +1,3 @@
-/**
- * Central place that reads environment variables into a typed config object.
- * Fails fast on missing secrets so the service never starts half-configured.
- */
 export interface AppConfig {
   port: number;
   corsOrigin: string;

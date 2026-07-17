@@ -8,10 +8,6 @@ export interface SendResult {
   sentAt: string;
 }
 
-/**
- * Thin HTTP client for the .NET simulation service. This is the service-to-service
- * hop: the management service never sends email itself, it asks the .NET service to.
- */
 @Injectable()
 export class SimulationClient {
   private readonly logger = new Logger(SimulationClient.name);

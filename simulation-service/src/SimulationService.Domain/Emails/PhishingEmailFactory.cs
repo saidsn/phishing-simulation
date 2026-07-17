@@ -1,10 +1,5 @@
 namespace SimulationService.Domain.Emails;
 
-/// <summary>
-/// Builds the content of the simulated phishing email. The lure — the subject
-/// line and the body copy — is domain knowledge and is kept independent of how
-/// the email is delivered or how the service is configured.
-/// </summary>
 public static class PhishingEmailFactory
 {
     public const string Subject = "Action required: verify your account access";
@@ -18,8 +13,6 @@ public static class PhishingEmailFactory
 
         var url = trackingLink.Url;
 
-        // A deliberately generic "please log in" lure. This is a training
-        // simulation, so the content stays tame and the link is obvious.
         var htmlBody = $"""
         <html>
           <body style="font-family: Arial, sans-serif; color: #222;">

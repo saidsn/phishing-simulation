@@ -23,7 +23,6 @@ export function DashboardPage() {
     }
   }, []);
 
-  // Initial load plus polling so status changes (e.g. a click) appear on their own.
   useEffect(() => {
     refresh();
     const timer = setInterval(refresh, POLL_INTERVAL_MS);

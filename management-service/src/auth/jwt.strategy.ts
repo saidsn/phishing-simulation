@@ -8,10 +8,6 @@ export interface JwtPayload {
   email: string;
 }
 
-/**
- * Validates the Bearer token on protected routes. The returned value is attached
- * to `request.user`.
- */
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(config: ConfigService) {

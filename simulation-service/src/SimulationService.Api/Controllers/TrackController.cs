@@ -4,11 +4,6 @@ using SimulationService.Application.RecordClick;
 
 namespace SimulationService.Api.Controllers;
 
-/// <summary>
-/// The public endpoint the tracking link resolves to. When the target opens it,
-/// the click is recorded via the use case and the target is shown a short
-/// awareness page loaded from Templates/awareness.html.
-/// </summary>
 [ApiController]
 [Route("track")]
 public class TrackController : ControllerBase

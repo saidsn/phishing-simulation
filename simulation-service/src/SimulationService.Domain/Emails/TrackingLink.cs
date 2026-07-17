@@ -1,10 +1,5 @@
 namespace SimulationService.Domain.Emails;
 
-/// <summary>
-/// The unique link embedded in a phishing email. Opening it is what counts as a
-/// "click", so the URL layout (<c>{baseUrl}/track/{trackingId}</c>) is a domain
-/// rule and lives here rather than in a controller or configuration.
-/// </summary>
 public sealed record TrackingLink(string TrackingId, string Url)
 {
     public static TrackingLink Create(string publicBaseUrl, string trackingId)

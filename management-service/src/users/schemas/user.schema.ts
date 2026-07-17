@@ -8,7 +8,6 @@ export class User {
   @Prop({ required: true, unique: true, lowercase: true, trim: true })
   email: string;
 
-  /** bcrypt hash — the plaintext password is never stored. */
   @Prop({ required: true })
   passwordHash: string;
 }

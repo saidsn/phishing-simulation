@@ -2,11 +2,6 @@ import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from
 import { ConfigService } from '@nestjs/config';
 import { Request } from 'express';
 
-/**
- * Authenticates service-to-service calls from the .NET service using a shared
- * secret sent in the `x-internal-token` header. These endpoints are never
- * exposed to end users.
- */
 @Injectable()
 export class InternalTokenGuard implements CanActivate {
   constructor(private readonly config: ConfigService) {}

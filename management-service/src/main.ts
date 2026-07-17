@@ -7,7 +7,6 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const config = app.get(ConfigService);
 
-  // Reject unknown properties and coerce types on every incoming DTO.
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,

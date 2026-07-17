@@ -25,11 +25,6 @@ export class AttemptsService {
     private readonly simulationClient: SimulationClient,
   ) {}
 
-  /**
-   * Records a new attempt, then asks the .NET service to send the email and
-   * reflects the outcome in the attempt's status. A send failure is captured on
-   * the attempt rather than propagated as an error to the caller.
-   */
   async create(createdBy: string, targetEmail: string): Promise<AttemptResponse> {
     const attempt = await this.attemptModel.create({
       targetEmail,
@@ -58,10 +53,6 @@ export class AttemptsService {
     return attempts.map((a) => this.toResponse(a));
   }
 
-  /**
-   * Marks the attempt behind a tracking link as clicked. Idempotent: a second
-   * click keeps the first click's timestamp.
-   */
   async markClicked(trackingId: string): Promise<void> {
     const attempt = await this.attemptModel.findOne({ trackingId }).exec();
     if (!attempt) {

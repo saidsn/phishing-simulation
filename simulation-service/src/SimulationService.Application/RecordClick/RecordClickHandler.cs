@@ -3,11 +3,6 @@ using SimulationService.Application.Abstractions;
 
 namespace SimulationService.Application.RecordClick;
 
-/// <summary>
-/// Use case: record that a tracking link was opened by notifying the management
-/// service. Best-effort by design — a failed callback is logged but not thrown,
-/// so the target still sees the awareness page.
-/// </summary>
 public sealed class RecordClickHandler
 {
     private readonly IManagementNotifier _notifier;

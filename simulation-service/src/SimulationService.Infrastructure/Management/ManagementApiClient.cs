@@ -4,11 +4,6 @@ using SimulationService.Application.Abstractions;
 
 namespace SimulationService.Infrastructure.Management;
 
-/// <summary>
-/// Adapter that implements <see cref="IManagementNotifier"/> with a typed
-/// HttpClient calling the management service's internal callback. The base
-/// address and auth header are configured when the client is registered.
-/// </summary>
 public sealed class ManagementApiClient : IManagementNotifier
 {
     private readonly HttpClient _http;

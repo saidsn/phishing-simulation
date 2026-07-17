@@ -9,10 +9,6 @@ using SimulationService.Infrastructure.Options;
 
 namespace SimulationService.Infrastructure.Email;
 
-/// <summary>
-/// Adapter that implements <see cref="IEmailSender"/> over SMTP using MailKit.
-/// Points at a mail catcher in development.
-/// </summary>
 public sealed class SmtpEmailSender : IEmailSender
 {
     private readonly SmtpOptions _options;
@@ -38,8 +34,6 @@ public sealed class SmtpEmailSender : IEmailSender
 
         using var client = new SmtpClient();
 
-        // Mail catchers such as Mailpit accept plaintext connections, so default to
-        // "none". Enable SSL/StartTls only when explicitly configured.
         var socketOptions = _options.UseSsl
             ? SecureSocketOptions.StartTlsWhenAvailable
             : SecureSocketOptions.None;
