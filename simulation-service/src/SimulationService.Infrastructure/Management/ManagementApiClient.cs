@@ -1,17 +1,17 @@
-using System.Net.Http.Json;
 using Microsoft.Extensions.Logging;
+using Refit;
 using SimulationService.Application.Abstractions;
 
 namespace SimulationService.Infrastructure.Management;
 
 public sealed class ManagementApiClient : IManagementNotifier
 {
-    private readonly HttpClient _http;
+    private readonly IManagementApi _api;
     private readonly ILogger<ManagementApiClient> _logger;
 
-    public ManagementApiClient(HttpClient http, ILogger<ManagementApiClient> logger)
+    public ManagementApiClient(IManagementApi api, ILogger<ManagementApiClient> logger)
     {
-        _http = http;
+        _api = api;
         _logger = logger;
     }
 
@@ -19,20 +19,15 @@ public sealed class ManagementApiClient : IManagementNotifier
     {
         try
         {
-            var response = await _http.PostAsJsonAsync(
-                "api/internal/attempts/clicked",
-                new { trackingId },
-                ct);
-
-            if (!response.IsSuccessStatusCode)
-            {
-                _logger.LogWarning(
-                    "Management service rejected click for {TrackingId}: {Status}",
-                    trackingId, (int)response.StatusCode);
-                return false;
-            }
-
+            await _api.ReportClickAsync(new ClickCallbackRequest(trackingId), ct);
             return true;
+        }
+        catch (ApiException ex)
+        {
+            _logger.LogWarning(
+                "Management service rejected click for {TrackingId}: {Status}",
+                trackingId, (int)ex.StatusCode);
+            return false;
         }
         catch (Exception ex)
         {

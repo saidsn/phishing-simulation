@@ -1,6 +1,8 @@
+using System.Text.Json;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Refit;
 using SimulationService.Application.Abstractions;
 using SimulationService.Infrastructure.Email;
 using SimulationService.Infrastructure.Management;
@@ -17,15 +19,23 @@ public static class DependencyInjection
 
         services.AddScoped<IEmailSender, SmtpEmailSender>();
 
-        services.AddHttpClient<IManagementNotifier, ManagementApiClient>((sp, client) =>
+        var refitSettings = new RefitSettings
         {
-            var management = sp.GetRequiredService<IOptions<ManagementOptions>>().Value;
+            ContentSerializer = new SystemTextJsonContentSerializer(
+                new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase }),
+        };
 
-            var baseUrl = management.BaseUrl.TrimEnd('/') + "/";
-            client.BaseAddress = new Uri(baseUrl);
-            client.DefaultRequestHeaders.Add("x-internal-token", management.InternalToken);
-            client.Timeout = TimeSpan.FromSeconds(10);
-        });
+        services
+            .AddRefitClient<IManagementApi>(refitSettings)
+            .ConfigureHttpClient((sp, client) =>
+            {
+                var management = sp.GetRequiredService<IOptions<ManagementOptions>>().Value;
+                client.BaseAddress = new Uri(management.BaseUrl.TrimEnd('/'));
+                client.DefaultRequestHeaders.Add("x-internal-token", management.InternalToken);
+                client.Timeout = TimeSpan.FromSeconds(10);
+            });
+
+        services.AddScoped<IManagementNotifier, ManagementApiClient>();
 
         return services;
     }
