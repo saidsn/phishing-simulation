@@ -36,6 +36,10 @@ export class Attempt {
 
   @Prop()
   error?: string;
+
+  createdAt: Date;
+
+  updatedAt: Date;
 }
 
 export const AttemptSchema = SchemaFactory.createForClass(Attempt);

@@ -76,7 +76,7 @@ export class AttemptsService {
       sentAt: attempt.sentAt,
       clickedAt: attempt.clickedAt,
       error: attempt.error,
-      createdAt: (attempt as unknown as { createdAt: Date }).createdAt,
+      createdAt: attempt.createdAt,
     };
   }
 }

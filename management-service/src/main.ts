@@ -16,11 +16,11 @@ async function bootstrap() {
   );
 
   app.enableCors({
-    origin: config.get<string>('CORS_ORIGIN', '*'),
+    origin: config.getOrThrow<string>('corsOrigin'),
     credentials: true,
   });
 
-  const port = config.get<number>('PORT', 3000);
+  const port = config.getOrThrow<number>('port');
   await app.listen(port);
   Logger.log(`Management service listening on http://localhost:${port}`, 'Bootstrap');
 }
