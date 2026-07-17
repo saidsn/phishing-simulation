@@ -37,6 +37,7 @@ services:
       - mailpit
     environment:
       ASPNETCORE_URLS: http://+:5080
+      ASPNETCORE_ENVIRONMENT: Development # enables Swagger UI at /swagger
       Smtp__Host: mailpit
       Smtp__Port: "1025"
       Smtp__UseSsl: "false"
