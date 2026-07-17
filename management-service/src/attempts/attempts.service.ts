@@ -3,18 +3,9 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { randomUUID } from 'crypto';
 import { Attempt, AttemptDocument, AttemptStatus } from './schemas/attempt.schema';
+import { AttemptResponse } from './attempt-response';
+import { AttemptsEventsService } from './attempts-events.service';
 import { SimulationClient } from './simulation.client';
-
-export interface AttemptResponse {
-  id: string;
-  targetEmail: string;
-  status: AttemptStatus;
-  clicked: boolean;
-  sentAt?: Date;
-  clickedAt?: Date;
-  error?: string;
-  createdAt: Date;
-}
 
 @Injectable()
 export class AttemptsService {
@@ -23,6 +14,7 @@ export class AttemptsService {
   constructor(
     @InjectModel(Attempt.name) private readonly attemptModel: Model<AttemptDocument>,
     private readonly simulationClient: SimulationClient,
+    private readonly events: AttemptsEventsService,
   ) {}
 
   async create(createdBy: string, targetEmail: string): Promise<AttemptResponse> {
@@ -45,7 +37,9 @@ export class AttemptsService {
     }
 
     await attempt.save();
-    return this.toResponse(attempt);
+    const response = this.toResponse(attempt);
+    this.events.publish(response);
+    return response;
   }
 
   async findAll(): Promise<AttemptResponse[]> {
@@ -63,6 +57,7 @@ export class AttemptsService {
       attempt.status = AttemptStatus.Clicked;
       attempt.clickedAt = new Date();
       await attempt.save();
+      this.events.publish(this.toResponse(attempt));
       this.logger.log(`Attempt ${trackingId} marked as clicked`);
     }
   }

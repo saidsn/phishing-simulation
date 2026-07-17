@@ -57,7 +57,8 @@ HTTP, plus a React frontend and MongoDB.
 4. The target opens the link → `GET /track/{trackingId}` on .NET.
 5. .NET calls back `POST /internal/attempts/clicked` (secured by a shared token).
    NestJS marks the attempt `clicked`.
-6. The dashboard polls and shows the new status.
+6. NestJS pushes the change over Server-Sent Events; the dashboard updates the
+   row live without a reload.
 
 This keeps a single source of truth (NestJS owns the data) and demonstrates
 service-to-service communication in **both** directions.
@@ -180,8 +181,8 @@ npm run dev
    phishing email. Open it and click **Verify my account** (or copy the tracking
    link into a browser tab).
 5. You are shown an awareness page confirming it was a simulation.
-6. Back on the dashboard, the attempt's status flips to **clicked** within a few
-   seconds (the table polls every 4s).
+6. Back on the dashboard, the attempt's status flips to **clicked** the moment the
+   link is opened, pushed live over Server-Sent Events (no reload needed).
 
 ---
 
@@ -281,7 +282,6 @@ click callback.
 
 - Automated tests: unit tests for `AuthService` / `AttemptsService` and an
   end-to-end test that walks the full send-to-click cycle.
-- Replace dashboard polling with WebSockets/SSE for instant status updates.
 - Refresh tokens and rate limiting on the auth endpoints.
 - Retry/backoff on the service-to-service calls and a `bounced` status.
 - Per-attempt open vs. click distinction and basic reporting/metrics.

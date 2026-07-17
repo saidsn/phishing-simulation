@@ -1,10 +1,8 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react';
-import { createAttempt, listAttempts } from '../api/attempts';
+import { createAttempt, listAttempts, subscribeToAttempts } from '../api/attempts';
 import { toErrorMessage } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import type { Attempt } from '../types';
-
-const POLL_INTERVAL_MS = 4000;
 
 export function DashboardPage() {
   const { user, signOut } = useAuth();
@@ -23,20 +21,33 @@ export function DashboardPage() {
     }
   }, []);
 
+  const upsertAttempt = useCallback((incoming: Attempt) => {
+    setAttempts((prev) => {
+      const index = prev.findIndex((a) => a.id === incoming.id);
+      if (index === -1) {
+        return [incoming, ...prev];
+      }
+      const next = [...prev];
+      next[index] = incoming;
+      return next;
+    });
+  }, []);
+
   useEffect(() => {
     refresh();
-    const timer = setInterval(refresh, POLL_INTERVAL_MS);
-    return () => clearInterval(timer);
-  }, [refresh]);
+    const controller = new AbortController();
+    subscribeToAttempts({ onAttempt: upsertAttempt, onOpen: refresh }, controller.signal);
+    return () => controller.abort();
+  }, [refresh, upsertAttempt]);
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     setFormError(null);
     setSubmitting(true);
     try {
-      await createAttempt(targetEmail);
+      const attempt = await createAttempt(targetEmail);
+      upsertAttempt(attempt);
       setTargetEmail('');
-      await refresh();
     } catch (err) {
       setFormError(toErrorMessage(err, 'Could not start attempt'));
     } finally {
