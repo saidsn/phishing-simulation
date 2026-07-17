@@ -188,6 +188,11 @@ npm run dev
 
 ## API summary
 
+Interactive API docs (Swagger) are available when the stack is running:
+
+- Management service (NestJS): http://localhost:3000/docs
+- Simulation service (.NET): http://localhost:5080/swagger
+
 **Management service (NestJS)**
 
 | Method & path | Auth | Purpose |

@@ -1,4 +1,5 @@
 import { Body, Controller, Get, MessageEvent, Post, Req, Sse, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Request } from 'express';
 import { map, Observable } from 'rxjs';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -10,6 +11,8 @@ interface AuthenticatedRequest extends Request {
   user: { userId: string; email: string };
 }
 
+@ApiTags('attempts')
+@ApiBearerAuth()
 @Controller('attempts')
 @UseGuards(JwtAuthGuard)
 export class AttemptsController {
