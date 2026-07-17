@@ -4,9 +4,7 @@ using SimulationService.Application.SendPhishingEmail;
 
 namespace SimulationService.Api.Controllers;
 
-[ApiController]
-[Route("api/simulation")]
-public class SimulationController : ControllerBase
+public class SimulationController : ApiControllerBase
 {
     private readonly SendPhishingEmailHandler _handler;
     private readonly ILogger<SimulationController> _logger;
