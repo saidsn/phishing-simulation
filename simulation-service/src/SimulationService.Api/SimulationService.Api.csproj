@@ -12,6 +12,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Ship the awareness page next to the app so it can be read at runtime. -->
+    <None Update="Templates\awareness.html" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- The composition root wires the application to its infrastructure. -->
     <ProjectReference Include="..\SimulationService.Application\SimulationService.Application.csproj" />
     <ProjectReference Include="..\SimulationService.Infrastructure\SimulationService.Infrastructure.csproj" />

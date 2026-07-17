@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using SimulationService.Api.Pages;
 using SimulationService.Application.RecordClick;
 
 namespace SimulationService.Api.Controllers;
@@ -6,55 +7,25 @@ namespace SimulationService.Api.Controllers;
 /// <summary>
 /// The public endpoint the tracking link resolves to. When the target opens it,
 /// the click is recorded via the use case and the target is shown a short
-/// awareness page.
+/// awareness page loaded from Templates/awareness.html.
 /// </summary>
 [ApiController]
 [Route("track")]
 public class TrackController : ControllerBase
 {
     private readonly RecordClickHandler _handler;
+    private readonly AwarenessPageProvider _awarenessPage;
 
-    public TrackController(RecordClickHandler handler)
+    public TrackController(RecordClickHandler handler, AwarenessPageProvider awarenessPage)
     {
         _handler = handler;
+        _awarenessPage = awarenessPage;
     }
 
     [HttpGet("{trackingId}")]
     public async Task<IActionResult> Track(string trackingId, CancellationToken ct)
     {
         await _handler.HandleAsync(trackingId, ct);
-        return Content(AwarenessPageHtml, "text/html");
+        return Content(_awarenessPage.Html, "text/html");
     }
-
-    private const string AwarenessPageHtml = """
-    <!DOCTYPE html>
-    <html lang="en">
-      <head>
-        <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>Phishing Awareness</title>
-        <style>
-          body { font-family: Arial, sans-serif; background:#f3f4f6; margin:0; padding:0; }
-          .card { max-width:520px; margin:64px auto; background:#fff; border-radius:10px;
-                  padding:40px; box-shadow:0 4px 16px rgba(0,0,0,.08); text-align:center; }
-          h1 { color:#dc2626; }
-          p  { color:#374151; line-height:1.55; }
-        </style>
-      </head>
-      <body>
-        <div class="card">
-          <h1>This was a phishing simulation</h1>
-          <p>
-            If this had been a real attack, clicking that link could have exposed your
-            credentials or your device. Your click has been recorded for security
-            awareness training only.
-          </p>
-          <p>
-            <strong>Tip:</strong> check the sender address and hover over links before
-            clicking. When in doubt, report the message to your IT team.
-          </p>
-        </div>
-      </body>
-    </html>
-    """;
 }
