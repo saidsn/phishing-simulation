@@ -42,7 +42,7 @@ public sealed class SmtpEmailSender : IEmailSender
 
         if (!string.IsNullOrWhiteSpace(_options.Username))
         {
-            await client.AuthenticateAsync(_options.Username, _options.Password, ct);
+            await client.AuthenticateAsync(_options.Username, _options.Password ?? string.Empty, ct);
         }
 
         await client.SendAsync(message, ct);
