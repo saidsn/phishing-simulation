@@ -2,5 +2,6 @@
 **/obj/
 *.user
 **/.vs/
+tests/
 Dockerfile
 .dockerignore
