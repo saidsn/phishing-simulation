@@ -251,6 +251,23 @@ click callback.
 
 ---
 
+## Tests
+
+Unit tests cover the business logic of each service. Run them per service:
+
+```bash
+# .NET simulation service (xUnit + Moq) — domain, use cases, Refit client, controller
+cd simulation-service && dotnet test
+
+# NestJS management service (Jest) — auth, users, attempts, guard, SSE, client
+cd management-service && npm test
+
+# React frontend (Vitest) — API client session/error handling, auth context
+cd frontend && npm test
+```
+
+---
+
 ## Security basics covered
 
 - Passwords hashed with bcrypt (cost 12); the plaintext is never stored.
@@ -286,8 +303,8 @@ click callback.
 
 ## What I'd do next with more time
 
-- Automated tests: unit tests for `AuthService` / `AttemptsService` and an
-  end-to-end test that walks the full send-to-click cycle.
+- End-to-end / integration tests across the services (unit tests are already in
+  place — see [Tests](#tests)).
 - Refresh tokens and rate limiting on the auth endpoints.
 - Retry/backoff on the service-to-service calls and a `bounced` status.
 - Per-attempt open vs. click distinction and basic reporting/metrics.
